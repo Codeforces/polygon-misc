@@ -984,7 +984,7 @@ The added [Test](#test).
 To access contest methods, you have to include *contestId* parameter in your request. If the contest has the pin code, you need to include the parameter *pin* in your request. Wrong pins are counted per pin code (shared with the contest's problems) in hour-long windows, each starting with your first attempt at that pin code after the previous window ended; after 20 wrong pins in a window, the contest's methods fail with `pin: Too many incorrect pin attempts, try again later`, even with the right pin, until the window ends.
 
 ### contest.problems
-Returns a list of [*Problem*](#problem) objects - problems of the contest.
+Returns an object mapping problem indices in the contest (`A`, `B`, ...) to [*Problem*](#problem) objects. Deleted problems are not included.
 
 # Return objects
 
