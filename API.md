@@ -2,6 +2,8 @@
 
 ## What's new
 
+- 2026-11-24: The [Statement](#statement) object returned by [`problem.statements`](#problemstatements) now always includes `tutorial`, an empty string if the statement has no tutorial; `scoring` is still included only if the statement has a scoring section.
+- 2026-11-05: `testInputForStatements` and `testOutputForStatements` in [`problem.saveTest`](#problemsavetest) can be marked up with `\multitest` and `\testcase` lines to highlight test cases in the statements, see [Test cases markup](#test-cases-markup).
 - 2026-10-26: Added [`problem.invocations`](#probleminvocations) and [`problem.invocation`](#probleminvocation) for reading stored results of invocations of the current working copy, including package verification: verdict, time and memory of each solution on each test.
 - 2026-10-26: Added `runTwice` and `interactiveSecondRun` to [`problem.info`](#probleminfo) and [`problem.updateInfo`](#problemupdateinfo); `interactiveSecondRun` is available only for interactive problems.
 - 2026-10-25: [`problem.saveSolution`](#problemsavesolution) now keeps the author of an existing solution when editing it, even if `file` is replaced.
@@ -346,7 +348,7 @@ Update or create a problem's statement. All parameters except for *lang* are opt
 - `legend` - statement legend/main statement text
 - `input` - problem's input format
 - `output` - problem's output format
-- `scoring` - problem's scoring
+- `scoring` - problem's scoring; passing it, even empty, adds the scoring section to the statement if it has none
 - `interaction` - problem's interaction protocol (only for interactive problems)
 - `notes` - statement notes
 - `tutorial` - problem's tutorial
@@ -613,10 +615,41 @@ Add or edit test. In case of editing, all parameters except for *testset* and *t
 - `testPoints` - *optional* - test points (points should be enabled for the problem); non-negative double value less than 10^9 with at most 2 digits after a decimal point
 - `testDescription` - optional - test description
 - `testUseInStatements` - bool, optional - whether to use test in statements
-- `testInputForStatements` - optional - test input for viewing in the statements
-- `testOutputForStatements` - optional - test output for viewing in the statements
+- `testInputForStatements` - optional - test input for viewing in the statements; can be [marked up](#test-cases-markup)
+- `testOutputForStatements` - optional - test output for viewing in the statements; can be [marked up](#test-cases-markup)
 - `testInteractionLogForStatements` - optional - test interaction log for viewing in the statements
 - `verifyInputOutputForStatements` - bool, optional - whether to verify input and output for statements
+
+#### Test cases markup:
+To highlight test cases in the statements, mark up `testInputForStatements` and/or `testOutputForStatements`: the first line must be exactly `\multitest`, and each test case starts with a line that is exactly `\testcase`. The text before the first `\testcase` (for example, the number of test cases) is a common header and isn't highlighted. On Codeforces, the i-th test case of the input is highlighted together with the i-th test case of the output. Example of input and output:
+
+```
+\multitest
+2
+\testcase
+3
+1 2 3
+\testcase
+2
+4 5
+```
+
+```
+\multitest
+\testcase
+6
+\testcase
+9
+```
+
+Marker lines aren't shown in the statements; [problem.tests](#problemtests) returns the values as they were saved.
+
+If only one of them is marked up, the other one is highlighted only if it isn't set (that is, the actual test input or output is shown) and its automatic markup, which Polygon gets from the validator, has the same number of test cases; otherwise, only the marked up one is highlighted.
+
+The value is rejected if:
+- it starts with `\multitest` but has no `\testcase` lines or has an empty test case;
+- it has a line that looks like a marker (equals `\multitest` or `\testcase` ignoring case and surrounding whitespace) but isn't exactly `\multitest` on the first line or exactly `\testcase` after it, for example `\TestCase`, `\multitest ` with a trailing space, or `\testcase` without `\multitest`;
+- both `testInputForStatements` and `testOutputForStatements` are marked up but have different numbers of test cases; if only one of them is passed, the saved value of the other one is used.
 
 ### problem.deleteTest
 Delete one or more tests from a testset.
@@ -1035,7 +1068,7 @@ Represents a problem's statement.
 - `legend` - statement legend/main statement text
 - `input` - problem's input format
 - `output` - problem's output format
-- `scoring` - problem's scoring
+- `scoring` - problem's scoring (only if the statement has a scoring section)
 - `interaction` - problem's interaction protocol (only for interactive problems)
 - `notes` - statement notes
 - `tutorial` - problem's tutorial
