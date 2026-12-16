@@ -2,6 +2,7 @@
 
 ## What's new
 
+- 2026-11-24: `latestPackageWarnings` in [`problem.cautions`](#problemcautions) now also reports statement languages for which neither HTML nor PDF statement was built in the package.
 - 2026-11-24: The [Statement](#statement) object returned by [`problem.statements`](#problemstatements) now always includes `tutorial`, an empty string if the statement has no tutorial; `scoring` is still included only if the statement has a scoring section.
 - 2026-11-05: `testInputForStatements` and `testOutputForStatements` in [`problem.saveTest`](#problemsavetest) can be marked up with `\multitest` and `\testcase` lines to highlight test cases in the statements, see [Test cases markup](#test-cases-markup).
 - 2026-10-26: Added [`problem.invocations`](#probleminvocations) and [`problem.invocation`](#probleminvocation) for reading stored results of invocations of the current working copy, including package verification: verdict, time and memory of each solution on each test.
@@ -1260,7 +1261,7 @@ Represents structured cautions for the problem.
 - `structure` - list of [Caution](#caution) objects with STRUCTURE category; always present, may be empty
 - `issues` - list of [Caution](#caution) objects with ISSUES category; always present, may be empty
 - `packageReadinessIssues` - list of [PackageReadinessIssue](#packagereadinessissue) objects found by package validation; always present, may be empty
-- `latestPackageWarnings` - list of package verification warning strings from the latest READY package; always present, may be empty
+- `latestPackageWarnings` - list of warning strings from the latest READY package: verification warnings and statement languages for which neither HTML nor PDF statement was built; always present, may be empty
 - `ai` - [AiTips](#aitips) object with cached AI correction tips; always present
 
 ### Caution
